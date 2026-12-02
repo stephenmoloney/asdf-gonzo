@@ -8,5 +8,7 @@ set -o errtrace
 
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/ci.sh"
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/list-all.sh"
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/download-many.sh"
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/install-many.sh"
 
 "$@"

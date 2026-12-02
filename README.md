@@ -1,7 +1,7 @@
 # asdf-gonzo
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
-[![CI](https://github.com/<you>/asdf-gonzo/actions/workflows/lint.yml/badge.svg)](https://github.com/<you>/asdf-gonzo/actions/workflows/lint.yml)
+[![Install test](https://github.com/stephenmoloney/asdf-gonzo/actions/workflows/download-many.yml/badge.svg)](https://github.com/stephenmoloney/asdf-gonzo/actions/workflows/download-many.yml)
 
 [Gonzo](https://github.com/control-theory/gonzo) — the Go-based TUI log
 analysis tool — plugin for the [asdf version manager](https://asdf-vm.com).

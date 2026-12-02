@@ -7,7 +7,9 @@ EXEC := .ci/make.sh
 	init_all \
 	format_all \
 	lint_all \
-	test_list_all
+	test_list_all \
+	test_download_many \
+	test_install_many
 
 ## Internal bootstrap commands (invoked by init_all)
 
@@ -55,3 +57,11 @@ lint_all:
 test_list_all:
 	@$(EXEC) asdf_deps_check
 	@$(EXEC) test_list_all
+
+test_download_many:
+	@$(EXEC) asdf_deps_check
+	@$(EXEC) test_download_many
+
+test_install_many:
+	@$(EXEC) asdf_deps_check
+	@$(EXEC) test_install_many

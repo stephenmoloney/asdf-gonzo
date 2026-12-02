@@ -1,0 +1,42 @@
+name: CI-test (install-many)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "bin/**"
+      - "lib/**"
+      - ".ci/**"
+      - ".github/workflows/install-many.yml"
+  pull_request:
+    paths:
+      - "bin/**"
+      - "lib/**"
+      - ".ci/**"
+      - ".github/workflows/install-many.yml"
+  workflow_dispatch:
+  schedule:
+    # Once weekly, Mondays at 10:00 UTC.
+    - cron: "0 10 * * 1"
+
+env:
+  ASDF_VERSION: "0.20.2"
+
+jobs:
+  install-many:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install asdf
+        run: |
+          REPO="stephenmoloney/localbox"
+          SHA="67dd652e"
+          SCRIPT_URL="https://raw.githubusercontent.com/${REPO}/${SHA}/bin/install/asdf.sh"
+          curl -fsSL "${SCRIPT_URL}" -o /tmp/install_asdf.sh
+          chmod +x /tmp/install_asdf.sh
+          /tmp/install_asdf.sh "${ASDF_VERSION}"
+          echo "${HOME}/.asdf/shims" >> "${GITHUB_PATH}"
+
+      - name: Test install-many
+        run: make test_install_many

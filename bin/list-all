@@ -32,7 +32,10 @@ function print_versions_page() {
     echo "${response}" |
         grep -o '"tag_name": *"[^"]*"' |
         cut -d '"' -f4 |
-        sed 's/^v//'
+        sed 's/^v//' |
+        # Drop blank lines so a stray empty fragment from the API response
+        # never leaks into the version list as a phantom "version".
+        sed '/^[[:space:]]*$/d'
 }
 
 function list_all_versions() {
