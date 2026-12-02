@@ -6,20 +6,11 @@
 # against a pinned version.
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck disable=SC1091
+source "${REPO_ROOT}/.ci/ci.sh"
 
 # Version used for validation; override with e.g. SAMPLE_VERSION=0.9.9.
 SAMPLE_VERSION="${SAMPLE_VERSION:-0.4.1}"
-
-function ensure_asdf() {
-    if ! command -v asdf >/dev/null 2>&1; then
-        echo >&2 "asdf is not installed. It is required as a prerequisite for this test."
-        echo >&2 "Install asdf first (see https://asdf-vm.com/guide/getting-started.html),"
-        echo >&2 "e.g. 'git clone https://github.com/asdf-vm/asdf.git ~/.asdf --branch v0.20.2'"
-        echo >&2 "and ensure asdf is on your PATH, then retry."
-        exit 1
-    fi
-    echo "Using asdf: $(command -v asdf)"
-}
 
 function register_plugin_and_run_list_all() {
     local versions_file="$1"

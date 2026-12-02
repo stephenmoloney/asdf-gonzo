@@ -1,7 +1,9 @@
 # asdf-gonzo
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
-[![CI](https://github.com/<you>/asdf-gonzo/actions/workflows/lint.yml/badge.svg)](https://github.com/<you>/asdf-gonzo/actions/workflows/lint.yml)
+[![List test](https://github.com/stephenmoloney/asdf-gonzo/actions/workflows/list-all.yml/badge.svg)](https://github.com/stephenmoloney/asdf-gonzo/actions/workflows/list-all.yml)
+[![Download test](https://github.com/stephenmoloney/asdf-gonzo/actions/workflows/download-many.yml/badge.svg)](https://github.com/stephenmoloney/asdf-gonzo/actions/workflows/download-many.yml)
+[![Install test](https://github.com/stephenmoloney/asdf-gonzo/actions/workflows/install-many.yml/badge.svg)](https://github.com/stephenmoloney/asdf-gonzo/actions/workflows/install-many.yml)
 
 [Gonzo](https://github.com/control-theory/gonzo) — the Go-based TUI log
 analysis tool — plugin for the [asdf version manager](https://asdf-vm.com).
@@ -23,13 +25,17 @@ asdf-gonzo/
 ├── .ci/
 │   ├── ci.sh           # format_/lint_/install_ functions (dispatched via make.sh)
 │   ├── make.sh         # sourcing wrapper: sources ci.sh and runs the given action
-│   └── list-all.sh     # test_list_all: registers the plugin via asdf and validates list-all output
+│   ├── list-all.sh     # test_list_all: registers the plugin via asdf and validates list-all output
+│   ├── download-many.sh # test_download_many: downloads the top 5 releases + 5 evenly spread older ones
+│   └── install-many.sh  # test_install_many: installs those releases and validates the binaries via PATH
 ├── .github/
 │   └── workflows/
-│       ├── lint.yml     # make init_all && make lint_all
-│       └── list-all.yml # asdf-based list-all test (SAMPLE_VERSION validation)
+│       ├── lint.yml          # make init_all && make lint_all
+│       ├── list-all.yml      # asdf-based list-all test (SAMPLE_VERSION validation)
+│       ├── download-many.yml # weekly download-many test across many releases
+│       └── install-many.yml  # weekly install-many test across many releases
 ├── .tool-versions
-├── Makefile             # dev tasks: init_all / format_all / lint_all / test_list_all
+├── Makefile             # dev tasks: init_all / format_all / lint_all / test_list_all / test_download_many / test_install_many
 ├── LICENSE              # MIT
 └── README.md
 ```
@@ -85,12 +91,14 @@ popd
 
 ## Development tasks (Makefile)
 
-| Target               | What it does                                                                                            |
-| -------------------- | ------------------------------------------------------------------------------------------------------- |
-| `make init_all`      | Bootstraps dev dependencies: yarn, prettier, markdownlint, shfmt, shellcheck (guarded, idempotent)      |
-| `make format_all`    | Runs bootstrap first, then formats YAML (`prettier`), shell (`shfmt`), and Markdown (`prettier`)        |
-| `make lint_all`      | Runs bootstrap first, then lints YAML (`prettier`), shell (`shellcheck`), and Markdown (`markdownlint`) |
-| `make test_list_all` | Registers this plugin with a local asdf and validates that `asdf list-all gonzo` works                  |
+| Target                    | What it does                                                                                             |
+| ------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `make init_all`           | Bootstraps dev dependencies: yarn, prettier, markdownlint, shfmt, shellcheck (guarded, idempotent)       |
+| `make format_all`         | Runs bootstrap first, then formats YAML (`prettier`), shell (`shfmt`), and Markdown (`prettier`)         |
+| `make lint_all`           | Runs bootstrap first, then lints YAML (`prettier`), shell (`shellcheck`), and Markdown (`markdownlint`)  |
+| `make test_list_all`      | Registers this plugin with a local asdf and validates that `asdf list-all gonzo` works                   |
+| `make test_download_many` | Downloads the top 5 releases plus 5 evenly spread older ones into a temp dir and validates the downloads |
+| `make test_install_many`  | Installs those releases via `bin/install` and validates each binary resolves via PATH and runs           |
 
 Requirements: `yarn` (via npm) for the prettier/markdownlint targets; `asdf` on
 your `PATH` for `test_list_all` (the test refuses to run without it and prints

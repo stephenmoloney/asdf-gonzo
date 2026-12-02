@@ -12,6 +12,10 @@ YAMLLINT_VERSION="1.38.0"
 
 BIN_DIR="/usr/local/bin"
 
+# Set by the test scripts that source this file; falls back for direct use,
+# since ci.sh is always sourced first by make.sh.
+REPO_ROOT="${REPO_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+
 # The plugin's shell scripts carry no .sh extension, so we list them
 # explicitly instead of using find.
 SHELL_SCRIPTS=(
@@ -56,6 +60,21 @@ function deps_check() {
         echo >&2 "Run 'make init_all' to install them, then retry."
         exit 1
     fi
+}
+
+## Tests
+
+# Prerequisite guard shared by every test script that drives a real asdf
+# installation (list-all.sh, download-many.sh).
+function ensure_asdf() {
+    if ! command -v asdf >/dev/null 2>&1; then
+        echo >&2 "asdf is not installed. It is required as a prerequisite for this test."
+        echo >&2 "Install asdf first (see https://asdf-vm.com/guide/getting-started.html),"
+        echo >&2 "e.g. 'git clone https://github.com/asdf-vm/asdf.git ~/.asdf --branch v0.20.2'"
+        echo >&2 "and ensure asdf is on your PATH, then retry."
+        exit 1
+    fi
+    echo "Using asdf: $(command -v asdf)"
 }
 
 function asdf_deps_check() {
