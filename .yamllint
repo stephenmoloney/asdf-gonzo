@@ -1,0 +1,15 @@
+---
+# GitHub Actions workflows use the unquoted key `on:`, which yamllint's
+# truthy rule (YAML 1.1 booleans) flags as a false positive. Keep key
+# checking off rather than annotating every workflow.
+extends: default
+
+ignore: |
+  node_modules/
+
+rules:
+  truthy:
+    check-keys: false
+  line-length:
+    max: 120
+  document-start: disable

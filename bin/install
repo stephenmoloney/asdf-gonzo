@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Copies the gonzo binary from the download dir into the asdf install dir.
+
+set -o errexit
+set -o nounset
+set -o pipefail
+set -o errtrace
+
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/utils.sh
+source "${DIR}/../lib/utils.sh"
+
+function resolve_bin_dir() {
+    # asdf >= 0.17 (Go rewrite) does not export ASDF_INSTALL_BIN_PATH;
+    # derive the bin dir from ASDF_INSTALL_PATH in that case.
+    if [ -n "${ASDF_INSTALL_BIN_PATH:-}" ]; then
+        echo "${ASDF_INSTALL_BIN_PATH}"
+    elif [ -n "${ASDF_INSTALL_PATH:-}" ]; then
+        echo "${ASDF_INSTALL_PATH%/}/bin"
+    else
+        fail "neither ASDF_INSTALL_BIN_PATH nor ASDF_INSTALL_PATH is set"
+    fi
+}
+
+function install_binary() {
+    local download_dir="${ASDF_DOWNLOAD_PATH:?ASDF_DOWNLOAD_PATH is not set}"
+    local bin_dir
+    bin_dir="$(resolve_bin_dir)"
+
+    local binary
+    binary="$(find "${download_dir}" -type f -name gonzo -perm -u+x | head -n1)"
+    [ -n "${binary}" ] || fail "gonzo binary not found in ${download_dir}"
+
+    mkdir -p "${bin_dir}"
+    cp "${binary}" "${bin_dir}/gonzo"
+    chmod +x "${bin_dir}/gonzo"
+
+    # Smoke-test so a broken install surfaces immediately with a clear message.
+    if ! "${bin_dir}/gonzo" --version >/dev/null 2>&1; then
+        fail "installed binary at ${bin_dir}/gonzo failed to run — this may be a platform or glibc problem"
+    fi
+}
+
+function main() {
+    install_binary
+}
+
+if [[ "$0" == "${BASH_SOURCE[0]}" ]]; then
+    main "${@}"
+fi

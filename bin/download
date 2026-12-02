@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# Downloads and checksum-verifies a gonzo release, then extracts it.
+
+set -o errexit
+set -o nounset
+set -o pipefail
+set -o errtrace
+
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/utils.sh
+source "${DIR}/../lib/utils.sh"
+
+DOWNLOAD_DIR="${ASDF_DOWNLOAD_PATH:?ASDF_DOWNLOAD_PATH is not set}"
+VERSION="${ASDF_INSTALL_VERSION:?ASDF_INSTALL_VERSION is not set}"
+
+function resolve_asset_url() {
+    local release_json="${1}"
+    read -r os arch < <(detect_platform)
+
+    # Resolve the release and its asset list through the API instead of guessing
+    # the filename — this survives harmless upstream renames.
+    local asset_url
+    asset_url="$(echo "${release_json}" |
+        asset_urls_from_json |
+        grep -- "-${os}-${arch}\.tar\.gz$" |
+        head -n1)"
+
+    if [ -z "${asset_url}" ]; then
+        fail "no ${os}/${arch} tarball in release v${VERSION}.\nAssets available:\n$(echo "${release_json}" | asset_urls_from_json | sed 's/^/  - /')"
+    fi
+
+    echo "${asset_url}"
+}
+
+function fetch_and_verify_checksum() {
+    local release_json="${1}"
+    local asset_filename="$2"
+
+    local checksum_url
+    checksum_url="$(echo "${release_json}" | asset_urls_from_json | grep -- '/checksums\.txt$' | head -n1)"
+    if [ -n "${checksum_url}" ]; then
+        curl -fsSL -o checksums.txt "${checksum_url}" ||
+            fail "could not download ${checksum_url}"
+
+        local expected
+        expected="$(grep " ${asset_filename}\$" checksums.txt | awk '{print $1}')"
+        [ -n "${expected}" ] ||
+            fail "no checksum entry for ${asset_filename} in checksums.txt"
+
+        local actual
+        actual="$(sha256_of "${asset_filename}")"
+        [ "${expected}" = "${actual}" ] ||
+            fail "checksum mismatch for ${asset_filename}: expected ${expected}, got ${actual}"
+        echo "Checksum OK (${expected})"
+    else
+        echo >&2 "WARNING: release v${VERSION} has no checksums.txt — skipping verification"
+    fi
+}
+
+function download_and_extract() {
+    read -r os arch < <(detect_platform)
+    mkdir -p "${DOWNLOAD_DIR}"
+    cd "${DOWNLOAD_DIR}"
+
+    local release_json
+    release_json="$(gh_api "${GH_API}/releases/tags/v${VERSION}")" ||
+        fail "no release v${VERSION} found at https://github.com/${GH_REPO}/releases — run 'asdf gonzo list-all' to see available versions"
+
+    local asset_url
+    asset_url="$(resolve_asset_url "${release_json}")"
+
+    echo "Downloading ${asset_url}"
+    local asset_filename
+    asset_filename="$(basename "${asset_url}")"
+    curl -fsSL -o "${asset_filename}" "${asset_url}" ||
+        fail "download failed: ${asset_url}"
+
+    # Verify against the release's checksums.txt (attached by goreleaser).
+    fetch_and_verify_checksum "${release_json}" "${asset_filename}"
+
+    tar -xzf "${asset_filename}"
+    rm -f "${asset_filename}" checksums.txt
+}
+
+function main() {
+    download_and_extract
+}
+
+if [[ "$0" == "${BASH_SOURCE[0]}" ]]; then
+    main "${@}"
+fi

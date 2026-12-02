@@ -1,0 +1,42 @@
+name: asdf list-all test for gonzo plugin
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "bin/**"
+      - "lib/**"
+      - ".ci/**"
+      - ".github/workflows/list-all.yml"
+  pull_request:
+    paths:
+      - "bin/**"
+      - "lib/**"
+      - ".ci/**"
+      - ".github/workflows/list-all.yml"
+  workflow_dispatch:
+  schedule:
+    # Once weekly, Mondays at 10:00 UTC.
+    - cron: "0 10 * * 1"
+
+env:
+  ASDF_VERSION: "0.20.2"
+  SAMPLE_VERSION: "0.4.1"
+
+jobs:
+  list-all:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up asdf
+        run: |
+          git clone \
+            --depth 1 \
+            https://github.com/asdf-vm/asdf.git "${HOME}/.asdf" \
+            --branch v"${ASDF_VERSION}"
+          echo "${HOME}/.asdf/bin" >> "${GITHUB_PATH}"
+          echo "${HOME}/.asdf/shims" >> "${GITHUB_PATH}"
+
+      - name: Run list-all test
+        run: make test_list_all

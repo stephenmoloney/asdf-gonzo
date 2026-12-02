@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Lists every published gonzo release version, one per line.
+set -o errexit
+set -o nounset
+set -o pipefail
+set -o errtrace
+
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/utils.sh
+source "${DIR}/../lib/utils.sh"
+
+# List all published gonzo versions.
+# Upstream tags are vX.Y.Z; asdf expects bare X.Y.Z.
+
+function print_versions_page() {
+    local page="${1}"
+    local response
+
+    if ! response="$(gh_api "${GH_API}/releases?per_page=100&page=${page}")"; then
+        # The API returns 403 with a rate-limit message once the quota is gone.
+        if gh_api "${GH_API}" 2>/dev/null | grep -q 'rate limit'; then
+            fail "GitHub API rate limit reached. Set ASDF_GONZO_GITHUB_TOKEN or GITHUB_TOKEN and retry."
+        fi
+        fail "could not list releases from https://github.com/${GH_REPO}/releases"
+    fi
+
+    # No tags on this page -> we've reached the end.
+    if ! grep -q '"tag_name"' <<<"${response}"; then
+        return 1
+    fi
+
+    echo "${response}" |
+        grep -o '"tag_name": *"[^"]*"' |
+        cut -d '"' -f4 |
+        sed 's/^v//'
+}
+
+function list_all_versions() {
+    local page=1
+    while print_versions_page "${page}"; do
+        page=$((page + 1))
+    done | sort -Vu
+}
+
+function main() {
+    list_all_versions
+}
+
+if [[ "$0" == "${BASH_SOURCE[0]}" ]]; then
+    main "${@}"
+fi

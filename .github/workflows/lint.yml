@@ -1,0 +1,19 @@
+name: CI-lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Bootstrap deps
+        run: make init_all
+
+      - name: Lint
+        run: make lint_all

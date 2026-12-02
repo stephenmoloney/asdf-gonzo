@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Prints plugin usage help, shown by `asdf help gonzo`.
+
+set -o errexit
+set -o nounset
+set -o pipefail
+set -o errtrace
+
+function print_help() {
+    cat <<'EOF'
+plugin: gonzo  — Gonzo! The Go based TUI log analysis tool
+     (https://github.com/control-theory/gonzo)
+
+environment variables:
+  ASDF_GONZO_GITHUB_TOKEN / GITHUB_TOKEN
+      GitHub API token; avoids the anonymous 60 req/h rate limit.
+
+usage:
+  asdf list-all gonzo            show all available versions
+  asdf install gonzo 0.4.3       install a specific version
+  asdf install gonzo latest      install the newest release
+  asdf set gonzo 0.4.3           pin a version in this directory (asdf 0.17+)
+  asdf set -u gonzo 0.4.3        set the user-level default version
+  cat app.log | gonzo            analyze a log stream
+EOF
+}
+
+function main() {
+    print_help
+}
+
+if [[ "$0" == "${BASH_SOURCE[0]}" ]]; then
+    main "${@}"
+fi
