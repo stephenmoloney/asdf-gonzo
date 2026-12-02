@@ -46,6 +46,9 @@ function deps_check() {
     if [ -z "$(command -v yamllint)" ]; then
         missing+=("yamllint (make init_all, or pip3 install --user yamllint==${YAMLLINT_VERSION})")
     fi
+    if ! command -v asdf >/dev/null 2>&1; then
+        missing+=("asdf (required for the list-all test; see https://asdf-vm.com/guide/getting-started.html)")
+    fi
 
     if [ "${#missing[@]}" -gt 0 ]; then
         echo >&2 "Missing dependencies:"
