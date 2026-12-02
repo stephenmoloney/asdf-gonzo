@@ -58,6 +58,14 @@ function deps_check() {
     fi
 }
 
+function asdf_deps_check() {
+    if ! command -v asdf >/dev/null 2>&1; then
+        echo >&2 "Missing dependency: asdf (required for the list-all test;"
+        echo >&2 "see https://asdf-vm.com/guide/getting-started.html)"
+        exit 1
+    fi
+}
+
 ## Installers (called by the Makefile's init_* targets)
 
 function install_yarn() {

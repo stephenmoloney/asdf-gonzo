@@ -1,4 +1,4 @@
-name: asdf list-all test for gonzo plugin
+name: CI-test (list-all)
 
 on:
   push:
@@ -27,16 +27,17 @@ jobs:
   list-all:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - name: Set up asdf
+      - name: Install asdf
         run: |
-          git clone \
-            --depth 1 \
-            https://github.com/asdf-vm/asdf.git "${HOME}/.asdf" \
-            --branch v"${ASDF_VERSION}"
-          echo "${HOME}/.asdf/bin" >> "${GITHUB_PATH}"
+          REPO="stephenmoloney/localbox"
+          SHA="67dd652e"
+          SCRIPT_URL="https://raw.githubusercontent.com/${REPO}/${SHA}/bin/install/asdf.sh"
+          curl -fsSL "${SCRIPT_URL}" -o /tmp/install_asdf.sh
+          chmod +x /tmp/install_asdf.sh
+          /tmp/install_asdf.sh "${ASDF_VERSION}"
           echo "${HOME}/.asdf/shims" >> "${GITHUB_PATH}"
 
-      - name: Run list-all test
+      - name: Test list-all
         run: make test_list_all

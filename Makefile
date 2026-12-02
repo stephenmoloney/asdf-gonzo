@@ -11,9 +11,6 @@ EXEC := .ci/make.sh
 
 ## Internal bootstrap commands (invoked by init_all)
 
-deps_check:
-	@$(EXEC) deps_check
-
 _init_yarn_cmd:
 	@if [ -z "$$(command -v yarn)" ]; then $(EXEC) install_yarn; fi
 
@@ -43,17 +40,18 @@ init_all:
 	@$(MAKE) $(MAKE_FLAGS) _init_yamllint_cmd
 
 format_all:
-	@$(MAKE) $(MAKE_FLAGS) deps_check
+	@$(EXEC) deps_check
 	@$(EXEC) format_yaml
 	@$(EXEC) format_shell
 	@$(EXEC) format_markdown
 
 lint_all:
-	@$(MAKE) $(MAKE_FLAGS) deps_check
+	@$(EXEC) deps_check
 	@$(EXEC) lint_yaml
 	@$(EXEC) lint_shell
 	@$(EXEC) lint_shfmt
 	@$(EXEC) lint_markdown
 
 test_list_all:
+	@$(EXEC) asdf_deps_check
 	@$(EXEC) test_list_all
