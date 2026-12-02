@@ -6,7 +6,7 @@
 # against a pinned version.
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-# shellcheck source=ci.sh
+# shellcheck disable=SC1091
 source "${REPO_ROOT}/.ci/ci.sh"
 
 # Version used for validation; override with e.g. SAMPLE_VERSION=0.9.9.

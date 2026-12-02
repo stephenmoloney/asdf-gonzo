@@ -6,7 +6,7 @@
 # what landed on disk matches the expectation.
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-# shellcheck source=ci.sh
+# shellcheck disable=SC1091
 source "${REPO_ROOT}/.ci/ci.sh"
 
 TOP_COUNT=5
@@ -154,6 +154,8 @@ function test_download_many() {
     pushd "${test_download_many_dir}" || exit 1
     ensure_asdf
     register_plugin_and_gather_releases "${versions_file}"
+    # Declared before the nameref-based select fills it (shellcheck SC2154).
+    local selected_releases=()
     select_releases_for_download "${versions_file}" selected_releases
     download_many "${downloads_root}" selected_releases
     validate_download_many "${downloads_root}" "${selected_releases[@]}"

@@ -8,7 +8,7 @@
 # NOTE: functions from download-many.sh are reused. DRY.
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-# shellcheck source=ci.sh
+# shellcheck disable=SC1091
 source "${REPO_ROOT}/.ci/download-many.sh"
 
 function install_release() {
